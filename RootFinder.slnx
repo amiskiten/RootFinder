@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="RootFinder.Math/RootFinder.Math.csproj" />
+  <Project Path="RootFinder.Android/RootFinder.Android.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="RootFinder.Browser/RootFinder.Browser.csproj" />
+  <Project Path="RootFinder.Desktop/RootFinder.Desktop.csproj" />
+  <Project Path="RootFinder/RootFinder.csproj" />
+</Solution>

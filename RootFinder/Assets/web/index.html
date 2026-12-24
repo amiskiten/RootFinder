@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="mathquill.css">
+    <script src="jquery.min.js"></script>
+    <script src="mathquill.min.js"></script>
+    <style>
+        :root {
+            --bg: #f4f5f7;
+            --panel: #ffffff;
+            --btn: #ffffff;
+            --btn-hover: #eef0f3;
+            --btn-active: #e3e6ea;
+            --text: #1b1d21;
+            --muted: #7a8089;
+            --border: #e4e7eb;
+            --accent: #2f6fed;
+            --accent-soft: #e9f0fd;
+            --danger: #e5484d;
+            --danger-soft: #fdecec;
+            --danger-border: #f3c6c8;
+            --danger-text: #a61b20;
+            --radius: 12px;
+            --shadow: 0 1px 2px rgba(16,24,40,.06);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #141519;
+                --panel: #1d1f25;
+                --btn: #242730;
+                --btn-hover: #2d313b;
+                --btn-active: #363b47;
+                --text: #e8eaee;
+                --muted: #98a0ab;
+                --border: #32363f;
+                --accent: #6ea0ff;
+                --accent-soft: #22334d;
+                --danger: #ff6b6e;
+                --danger-soft: #33201f;
+                --danger-border: #5a3335;
+                --danger-text: #ff9ea1;
+                --shadow: 0 1px 2px rgba(0,0,0,.45);
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            padding: 14px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 8px;
+            border: 2px solid var(--bg);
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--muted);
+            }
+
+        #math-field {
+            flex: 0 0 auto;
+            font-size: 30px;
+            min-height: 66px;
+            color: var(--text);
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            box-shadow: var(--shadow);
+            transition: border-color .18s ease, box-shadow .18s ease;
+        }
+
+            #math-field.mq-focused {
+                border-color: var(--accent);
+                box-shadow: 0 0 0 3px var(--accent-soft);
+            }
+
+            #math-field.invalid {
+                border-color: var(--danger);
+            }
+
+                #math-field.invalid.mq-focused {
+                    box-shadow: 0 0 0 3px var(--danger-soft);
+                }
+
+        .mq-cursor {
+            border-color: var(--text) !important;
+        }
+
+        #status {
+            flex: 0 0 auto;
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows .3s cubic-bezier(.4,0,.2,1);
+        }
+
+            #status.show {
+                grid-template-rows: 1fr;
+            }
+
+        .status-clip {
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        .status-card {
+            margin-top: 12px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: var(--danger-soft);
+            border: 1px solid var(--danger-border);
+            color: var(--danger-text);
+            font-size: 14px;
+            line-height: 1.45;
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: opacity .25s ease, transform .25s ease;
+        }
+
+        #status.show .status-card {
+            opacity: 1;
+            transform: none;
+        }
+
+        .status-card svg {
+            flex: 0 0 auto;
+            margin-top: 1px;
+        }
+
+        .status-card span {
+            flex: 1 1 auto;
+            word-break: break-word;
+        }
+
+        #kb {
+            flex: 0 0 auto;
+            display: grid;
+            grid-template-columns: repeat(6,1fr);
+            gap: 8px;
+            margin-top: auto;
+            padding-top: 14px;
+        }
+
+            #kb button {
+                appearance: none;
+                -webkit-appearance: none;
+                border: 1px solid var(--border);
+                background: var(--btn);
+                color: var(--text);
+                font: 500 16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+                padding: 13px 0;
+                border-radius: var(--radius);
+                cursor: pointer;
+                box-shadow: var(--shadow);
+                user-select: none;
+                touch-action: manipulation;
+                transition: background .12s ease, transform .06s ease, border-color .12s ease;
+            }
+
+                #kb button:hover {
+                    background: var(--btn-hover);
+                }
+
+                #kb button:active {
+                    background: var(--btn-active);
+                    transform: translateY(1px) scale(.98);
+                }
+
+                #kb button:focus-visible {
+                    outline: 2px solid var(--accent);
+                    outline-offset: 2px;
+                }
+
+                #kb button.op {
+                    background: var(--accent-soft);
+                    color: var(--accent);
+                    font-weight: 600;
+                    border-color: transparent;
+                }
+
+                    #kb button.op:hover {
+                        filter: brightness(.97);
+                    }
+
+                #kb button.fn {
+                    color: var(--muted);
+                }
+
+                #kb button.util {
+                    color: var(--muted);
+                }
+
+                #kb button.danger {
+                    color: var(--danger);
+                }
+
+                #kb button.wide {
+                    grid-column: span 2;
+                }
+    </style>
+</head>
+<body>
+    <div id="math-field"></div>
+
+    <div id="status" aria-live="polite">
+        <div class="status-clip">
+            <div class="status-card">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                <span id="status-text"></span>
+            </div>
+        </div>
+    </div>
+
+    <div id="kb">
+        <!-- тригонометрия -->
+        <button class="fn" onclick="cmd('\\sin')">sin</button><button class="fn" onclick="cmd('\\cos')">cos</button>
+        <button class="fn" onclick="cmd('\\tan')">tan</button><button class="fn" onclick="cmd('\\cot')">ctg</button>
+        <button class="fn" onclick="cmd('\\arcsin')">arcsin</button><button class="fn" onclick="cmd('\\arccos')">arccos</button>
+
+        <!-- обратные + логарифмы + структуры -->
+        <button class="fn" onclick="cmd('\\arctan')">arctan</button><button class="fn" onclick="insertArcctg()">arcctg</button>
+        <button class="fn" onclick="cmd('\\ln')">ln</button><button class="fn" onclick="insertLog()">log</button>
+        <button class="fn" onclick="cmd('\\sqrt')">√</button><button class="fn" onclick="cmd('\\frac')">a/b</button>
+
+        <!-- степени, модуль, скобки, константы -->
+        <button class="op" onclick="typeCh('^')">xⁿ</button><button class="op" onclick="ins('|')">|</button>
+        <button onclick="ins('(')">(</button><button onclick="ins(')')">)</button>
+        <button class="fn" onclick="cmd('\\pi')">π</button><button class="fn" onclick="ins('e')">e</button>
+
+        <!-- цифровой блок -->
+        <button onclick="ins('7')">7</button><button onclick="ins('8')">8</button><button onclick="ins('9')">9</button>
+        <button class="op" onclick="ins('/')">÷</button><button class="op" onclick="ins('*')">×</button>
+        <button class="util" onclick="key('Backspace')">⌫</button>
+
+        <button onclick="ins('4')">4</button><button onclick="ins('5')">5</button><button onclick="ins('6')">6</button>
+        <button class="op" onclick="ins('+')">+</button><button class="op" onclick="ins('-')">−</button>
+        <button class="util" onclick="key('Left')">←</button>
+
+        <button onclick="ins('1')">1</button><button onclick="ins('2')">2</button><button onclick="ins('3')">3</button>
+        <button class="op" onclick="ins('=')">=</button><button class="util" onclick="insParens()">()</button>
+        <button class="util" onclick="key('Right')">→</button>
+
+        <button class="wide" onclick="ins('0')">0</button><button onclick="ins('x')">x</button>
+        <button onclick="ins('.')">.</button><button class="danger wide" onclick="clr()">C</button>
+    </div>
+
+    <script>
+                  var MQ = MathQuill.getInterface(2);
+                  var mf = MQ.MathField(document.getElementById('math-field'), {
+                    spaceBehavesLikeTab: true,
+                    handlers: { edit: function(){ post(mf.latex()); } }
+                  });
+
+                  // FIX 1: на сенсорных устройствах гасим системную клавиатуру —
+                  // ввод идёт через нашу панель. readonly не даёт появиться IME,
+                  // но caret остаётся видимым и write/cmd/keystroke продолжают работать.
+                  (function disableImeOnTouch(){
+                    var touch = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+                             || ('ontouchstart' in window);
+                    if (!touch) return;
+                    var ta = mf.el().querySelector('textarea');
+                    if (!ta) return;
+                    ta.setAttribute('readonly', 'readonly');
+                    ta.setAttribute('inputmode', 'none');
+                    ta.setAttribute('autocomplete', 'off');
+                    ta.setAttribute('autocorrect', 'off');
+                    ta.setAttribute('autocapitalize', 'off');
+                    ta.setAttribute('spellcheck', 'false');
+                  })();
+
+                  function post(latex){
+                    if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(latex);
+                    else if (window.external && window.external.invoke) window.external.invoke(latex);
+                  }
+                  function ins(s){ mf.write(s); mf.focus(); }
+                  function cmd(s){ mf.cmd(s); mf.focus(); }
+                  function key(k){ mf.keystroke(k); mf.focus(); }
+                  function typeCh(c){ mf.typedText(c); mf.focus(); }
+                  function clr(){ mf.latex(''); mf.focus(); }
+
+                  // FIX 2: логарифм с основанием одной кнопкой — создаёт индекс и ставит курсор в него.
+                  function insertLog(){ mf.cmd('\\log'); mf.typedText('_'); mf.focus(); }
+
+                  // Скобки с курсором внутри — удобно для аргумента функции.
+                  function insParens(){ mf.write('\\left(\\right)'); mf.keystroke('Left'); mf.focus(); }
+
+                  // FIX 3: arcctg (в MathQuill нет встроенного — рисуем через \operatorname).
+                  function insertArcctg(){ mf.write('\\operatorname{arcctg}'); mf.focus(); }
+
+                  window.setLatex = function(s){ mf.latex(s); mf.focus(); };
+
+                  window.setStatus = function(message){
+                    var has = typeof message === 'string' && message.length > 0;
+                    if (has) document.getElementById('status-text').textContent = message;
+                    document.getElementById('status').classList.toggle('show', has);
+                    document.getElementById('math-field').classList.toggle('invalid', has);
+                  };
+                  mf.focus();
+    </script>
+</body>
+</html>

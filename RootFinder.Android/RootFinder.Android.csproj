@@ -4,7 +4,7 @@
     <OutputType>Exe</OutputType>
 	  <LangVersion>15</LangVersion>
     <TargetFramework>net11.0-android</TargetFramework>
-    <SupportedOSPlatformVersion>23</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
     <Nullable>enable</Nullable>
     <ApplicationId>com.CompanyName.RootFinder</ApplicationId>
     <ApplicationVersion>1</ApplicationVersion>

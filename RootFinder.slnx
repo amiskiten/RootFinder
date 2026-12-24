@@ -1,9 +1,10 @@
 <Solution>
-  <Project Path="RootFinder.Math/RootFinder.Math.csproj" />
   <Project Path="RootFinder.Android/RootFinder.Android.csproj">
     <Deploy />
   </Project>
   <Project Path="RootFinder.Browser/RootFinder.Browser.csproj" />
   <Project Path="RootFinder.Desktop/RootFinder.Desktop.csproj" />
+  <Project Path="RootFinder.Math.Parser/RootFinder.Math.Parser.csproj" Id="f5d9d9cc-0dbc-4cb7-828b-dcb5a09ef212" />
+  <Project Path="RootFinder.Math/RootFinder.Math.csproj" />
   <Project Path="RootFinder/RootFinder.csproj" />
 </Solution>

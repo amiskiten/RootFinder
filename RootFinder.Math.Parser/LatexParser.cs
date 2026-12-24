@@ -8,6 +8,7 @@ public sealed class LatexParser
 {
     private readonly string _s;
     private int _i;
+    private int _absDepth;
     private LatexParser(string s) => _s = s;
 
     public static Equation ParseEquation(string latex)
@@ -105,7 +106,7 @@ public sealed class LatexParser
         if (c == 'x') { _i++; return Expression.X; }
         if (c == 'e') { _i++; return Expression.Const(SysMath.E); }
         if (c == '(') { _i++; var e = ParseExpr(); if (!Try(")")) throw Err("Ожидалась ')'."); return e; }
-        if (c == '|') { _i++; var e = ParseExpr(); if (!Try("|")) throw Err("Ожидалась '|'."); return Expression.Abs(e); }
+        if (c == '|') return ParseAbs();
         if (c == '{') return ParseGroup();
         if (c == '\\') return ParseCommand();
         throw Err($"Неожиданный символ '{c}'.");
@@ -156,7 +157,8 @@ public sealed class LatexParser
         SkipWs();
         if (AtEnd) return false;
         char c = Peek;
-        if (char.IsDigit(c) || c == '.' || c is 'x' or 'e' or '(' or '|' or '{') return true;
+        if (c == '|') return _absDepth == 0;
+        if (char.IsDigit(c) || c == '.' || c is 'x' or 'e' or '(' or '{') return true;
         if (c == '\\')
         {
             int j = _i + 1, start = j;
@@ -181,8 +183,17 @@ public sealed class LatexParser
         SkipWs();
         if (Peek == '(') { _i++; var e = ParseExpr(); if (!Try(")")) throw Err("Ожидалась ')'."); return e; }
         if (Peek == '{') return ParseGroup();
-        if (Peek == '|') { _i++; var e = ParseExpr(); if (!Try("|")) throw Err("Ожидалась '|'."); return Expression.Abs(e); }
+        if (Peek == '|') return ParseAbs();
         return ParseAtom();
+    }
+    private Expression ParseAbs()
+    {
+        _i++;
+        _absDepth++;
+        var e = ParseExpr();
+        _absDepth--;
+        if (!Try("|")) throw Err("Ожидалась закрывающая '|'.");
+        return Expression.Abs(e);
     }
 
     private Expression ParseGroup()

@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>RootFinder</RootNamespace>
     <OutputType>Exe</OutputType>
@@ -27,4 +27,8 @@
   <ItemGroup>
     <ProjectReference Include="..\RootFinder\RootFinder.csproj" />
   </ItemGroup>
+	<ItemGroup>
+		<AndroidAsset Include="..\RootFinder\Assets\web\**" 
+					  Link="web\%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
 </Project>

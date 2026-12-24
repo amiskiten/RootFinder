@@ -37,8 +37,15 @@ public partial class MainView : UserControl
 
     private static Uri WebRootUri()
     {
-        var path = Path.Combine(AppContext.BaseDirectory, "Assets", "web", "index.html");
-        return new Uri("file:///" + path.Replace('\\', '/'));
+        if (OperatingSystem.IsAndroid())
+        {
+            return new Uri("file:///android_asset/web/index.html");
+        }
+        else
+        {
+            var path = Path.Combine(AppContext.BaseDirectory, "Assets", "web", "index.html");
+            return new Uri("file:///" + path.Replace('\\', '/'));
+        }
     }
 
     private void OnLoaded(object? sender, RoutedEventArgs e)
@@ -56,13 +63,5 @@ public partial class MainView : UserControl
         if (_web == null) return;
         var js = "window.setStatus(" + JsonSerializer.Serialize(error) + ");";
         _ = _web.InvokeScript(js);
-    }
-
-    private static string LoadHtml()
-    {
-        var uri = new Uri("avares://RootFinder/Assets/mathquill.html");
-        using var stream = AssetLoader.Open(uri);
-        using var reader = new StreamReader(stream);
-        return reader.ReadToEnd();
     }
 }

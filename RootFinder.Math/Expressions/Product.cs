@@ -1,4 +1,6 @@
-﻿namespace RootFinder.Math.Expressions;
+﻿using System.Numerics;
+
+namespace RootFinder.Math.Expressions;
 
 internal sealed class Product : Expression
 {
@@ -10,7 +12,7 @@ internal sealed class Product : Expression
 
     public static Expression Create(IEnumerable<Expression> exprs)
     {
-        double k = 1;
+        Complex k = 1;
         var factors = new List<Expression>();
 
         foreach (var e in exprs)
@@ -32,7 +34,7 @@ internal sealed class Product : Expression
         return factors.Count == 1 ? factors[0] : new Product([.. factors]);
     }
 
-    internal (double K, Expression Base) ExtractCoefficient()
+    internal (Complex K, Expression Base) ExtractCoefficient()
     {
         if (_factors[0] is Constant c)
         {
@@ -42,9 +44,9 @@ internal sealed class Product : Expression
         return (1.0, this);
     }
 
-    public override double Evaluate(double x)
+    public override Complex Evaluate(Complex x)
     {
-        double p = 1;
+        Complex p = 1;
         foreach (var f in _factors) p *= f.Evaluate(x);
         return p;
     }

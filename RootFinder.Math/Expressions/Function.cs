@@ -1,4 +1,6 @@
-﻿namespace RootFinder.Math.Expressions;
+﻿using System.Numerics;
+
+namespace RootFinder.Math.Expressions;
 
 
 internal sealed class Function : Expression
@@ -11,30 +13,30 @@ internal sealed class Function : Expression
     {
         if (arg is Constant c)
         {
-            double v = Eval(kind, c.Value);
-            if (double.IsFinite(v)) return new Constant(v);
+            Complex v = Eval(kind, c.Value);
+            if (Complex.IsFinite(v)) return new Constant(v);
         }
         return new Function(kind, arg);
     }
 
-    private static double Eval(FunctionKind k, double v) => k switch
+    private static Complex Eval(FunctionKind k, Complex v) => k switch
     {
-        FunctionKind.Sin => System.Math.Sin(v),
-        FunctionKind.Cos => System.Math.Cos(v),
-        FunctionKind.Tan => System.Math.Tan(v),
-        FunctionKind.Cot => System.Math.Cos(v) / System.Math.Sin(v),
-        FunctionKind.Asin => System.Math.Asin(v),
-        FunctionKind.Acos => System.Math.Acos(v),
-        FunctionKind.Atan => System.Math.Atan(v),
-        FunctionKind.Acot => (System.Math.PI / 2) - System.Math.Atan(v),   // arcctg ∈ (0; π)
-        FunctionKind.Exp => System.Math.Exp(v),
-        FunctionKind.Ln => System.Math.Log(v),
-        FunctionKind.Sqrt => System.Math.Sqrt(v),
-        FunctionKind.Abs => System.Math.Abs(v),
+        FunctionKind.Sin => Complex.Sin(v),
+        FunctionKind.Cos => Complex.Cos(v),
+        FunctionKind.Tan => Complex.Tan(v),
+        FunctionKind.Cot => Complex.Cos(v) / Complex.Sin(v),
+        FunctionKind.Asin => Complex.Asin(v),
+        FunctionKind.Acos => Complex.Acos(v),
+        FunctionKind.Atan => Complex.Atan(v),
+        FunctionKind.Acot => (System.Math.PI / 2) - Complex.Atan(v),
+        FunctionKind.Exp => Complex.Exp(v),
+        FunctionKind.Ln => Complex.Log(v),
+        FunctionKind.Sqrt => Complex.Sqrt(v),
+        FunctionKind.Abs => Complex.Abs(v),
         _ => throw new ArgumentOutOfRangeException(nameof(k)),
     };
 
-    public override double Evaluate(double x) => Eval(Kind, Argument.Evaluate(x));
+    public override Complex Evaluate(Complex x) => Eval(Kind, Argument.Evaluate(x));
 
     private static Expression InvSqrt1MinusU2(Expression u)
         => Power.Create(Sum.Create(1.0, Product.Create(-1.0, Power.Create(u, 2.0))), -0.5);

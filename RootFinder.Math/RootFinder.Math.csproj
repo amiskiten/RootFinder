@@ -7,6 +7,6 @@
   </PropertyGroup>
 
 	<ItemGroup>
-		<InternalsVisibleTo Include="RootFinder.Math.Parser"/>
+		<InternalsVisibleTo Include="RootFinder.Math.Parser" />
 	</ItemGroup>
 </Project>

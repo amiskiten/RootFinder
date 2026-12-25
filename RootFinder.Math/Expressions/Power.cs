@@ -1,4 +1,6 @@
-﻿namespace RootFinder.Math.Expressions;
+﻿using System.Numerics;
+
+namespace RootFinder.Math.Expressions;
 
 internal sealed class Power : Expression
 {
@@ -12,13 +14,13 @@ internal sealed class Power : Expression
         {
             if (ec.Value == 0) return new Constant(1);  // x^0 → 1 (0^0 ≡ 1)
             if (ec.Value == 1) return b;
-            if (b is Constant bc) return new Constant(System.Math.Pow(bc.Value, ec.Value));
+            if (b is Constant bc) return new Constant(Complex.Pow(bc.Value, ec.Value));
         }
         if (b is Constant b1 && b1.Value == 1) return new Constant(1);
         return new Power(b, e);
     }
 
-    public override double Evaluate(double x) => System.Math.Pow(Base.Evaluate(x), Exponent.Evaluate(x));
+    public override Complex Evaluate(Complex x) => Complex.Pow(Base.Evaluate(x), Exponent.Evaluate(x));
 
     public override Expression Derivate()
     {
@@ -37,7 +39,6 @@ internal sealed class Power : Expression
     private static string Wrap(Expression e) => e switch
     {
         Variable or Function => e.ToDisplayString(),
-        Constant c when c.Value >= 0 => e.ToDisplayString(),
         _ => $"({e})",
     };
 

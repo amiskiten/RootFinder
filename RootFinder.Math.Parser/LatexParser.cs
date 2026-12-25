@@ -1,5 +1,6 @@
 ﻿using RootFinder.Math.Expressions;
 using System.Globalization;
+using System.Numerics;
 using SysMath = System.Math;
 
 namespace RootFinder.Math.Parser;
@@ -103,6 +104,7 @@ public sealed class LatexParser
         if (AtEnd) throw Err("Неожиданный конец выражения.");
         char c = Peek;
         if (char.IsDigit(c) || c == '.') return ReadNumber();
+        if (c == 'i' || c == 'j') { _i++; return Expression.Const(Complex.ImaginaryOne); }
         if (c == 'x') { _i++; return Expression.X; }
         if (c == 'e') { _i++; return Expression.Const(SysMath.E); }
         if (c == '(') { _i++; var e = ParseExpr(); if (!Try(")")) throw Err("Ожидалась ')'."); return e; }
@@ -129,6 +131,7 @@ public sealed class LatexParser
             "arctan" => Expression.Atan(ParseArg()),
             "arcctg" or "arccot" => Expression.Acot(ParseArg()),
             "operatorname" => ParseOperatorName(),
+            "lg" => Expression.Log(Expression.Const(10), ParseArg()),
             "ln" => Expression.Ln(ParseArg()),
             "exp" => Expression.Exp(ParseArg()),
             "log" => ParseLog(),
@@ -158,13 +161,13 @@ public sealed class LatexParser
         if (AtEnd) return false;
         char c = Peek;
         if (c == '|') return _absDepth == 0;
-        if (char.IsDigit(c) || c == '.' || c is 'x' or 'e' or '(' or '{') return true;
+        if (char.IsDigit(c) || c is 'x' or 'e' or 'i' or 'j' or '(' or '{') return true;
         if (c == '\\')
         {
             int j = _i + 1, start = j;
             while (j < _s.Length && char.IsLetter(_s[j])) j++;
             var name = _s[start..j];
-            return name is "pi" or "frac" or "sqrt" or "sin" or "cos" or "tan" or "cot"
+            return name is "pi" or "frac" or "sqrt" or "sin" or "cos" or "tan" or "cot" or "lg"
                 or "arcsin" or "arccos" or "arctan" or "arcctg" or "arccot" or "operatorname"
                 or "ln" or "exp" or "log" or "tg" or "ctg";
         }

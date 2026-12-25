@@ -252,31 +252,30 @@
         <button class="fn" onclick="cmd('\\tan')">tan</button><button class="fn" onclick="cmd('\\cot')">ctg</button>
         <button class="fn" onclick="cmd('\\arcsin')">arcsin</button><button class="fn" onclick="cmd('\\arccos')">arccos</button>
 
-        <!-- обратные + логарифмы + структуры -->
+        <!-- обратные + логарифмы + корень -->
         <button class="fn" onclick="cmd('\\arctan')">arctan</button><button class="fn" onclick="insertArcctg()">arcctg</button>
         <button class="fn" onclick="cmd('\\ln')">ln</button><button class="fn" onclick="insertLog()">log</button>
-        <button class="fn" onclick="cmd('\\sqrt')">√</button><button class="fn" onclick="cmd('\\frac')">a/b</button>
+        <button class="fn" onclick="insertLg()">lg</button><button class="fn" onclick="cmd('\\sqrt')">√</button>
 
-        <!-- степени, модуль, скобки, константы -->
-        <button class="op" onclick="typeCh('^')">xⁿ</button><button class="op" onclick="ins('|')">|</button>
-        <button onclick="ins('(')">(</button><button onclick="ins(')')">)</button>
+        <!-- константы + структуры -->
         <button class="fn" onclick="cmd('\\pi')">π</button><button class="fn" onclick="ins('e')">e</button>
+        <button class="fn" onclick="ins('i')">i</button><button class="fn" onclick="cmd('\\frac')">a/b</button>
+        <button class="op" onclick="typeCh('^')">xⁿ</button><button class="op" onclick="ins('|')">|</button>
 
-        <!-- цифровой блок -->
+        <!-- цифры + операторы (колонка справа) -->
         <button onclick="ins('7')">7</button><button onclick="ins('8')">8</button><button onclick="ins('9')">9</button>
-        <button class="op" onclick="ins('/')">÷</button><button class="op" onclick="ins('*')">×</button>
-        <button class="util" onclick="key('Backspace')">⌫</button>
+        <button class="op" onclick="ins('/')">÷</button><button class="op" onclick="ins('*')">×</button><button onclick="ins('(')">(</button>
 
         <button onclick="ins('4')">4</button><button onclick="ins('5')">5</button><button onclick="ins('6')">6</button>
-        <button class="op" onclick="ins('+')">+</button><button class="op" onclick="ins('-')">−</button>
-        <button class="util" onclick="key('Left')">←</button>
+        <button class="op" onclick="ins('-')">−</button><button class="op" onclick="ins('+')">+</button><button onclick="ins(')')">)</button>
 
         <button onclick="ins('1')">1</button><button onclick="ins('2')">2</button><button onclick="ins('3')">3</button>
         <button class="op" onclick="ins('=')">=</button><button class="util" onclick="insParens()">()</button>
-        <button class="util" onclick="key('Right')">→</button>
+        <button class="util" onclick="key('Left')">←</button>
 
-        <button class="wide" onclick="ins('0')">0</button><button onclick="ins('x')">x</button>
-        <button onclick="ins('.')">.</button><button class="danger wide" onclick="clr()">C</button>
+        <button class="wide" onclick="ins('0')">0</button><button onclick="ins('.')">.</button>
+        <button class="util" onclick="key('Backspace')">⌫</button><button class="danger" onclick="clr()">C</button>
+        <button class="util" onclick="key('Right')">→</button>
     </div>
 
     <script>
@@ -286,9 +285,6 @@
                     handlers: { edit: function(){ post(mf.latex()); } }
                   });
 
-                  // FIX 1: на сенсорных устройствах гасим системную клавиатуру —
-                  // ввод идёт через нашу панель. readonly не даёт появиться IME,
-                  // но caret остаётся видимым и write/cmd/keystroke продолжают работать.
                   (function disableImeOnTouch(){
                     var touch = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
                              || ('ontouchstart' in window);
@@ -312,14 +308,12 @@
                   function key(k){ mf.keystroke(k); mf.focus(); }
                   function typeCh(c){ mf.typedText(c); mf.focus(); }
                   function clr(){ mf.latex(''); mf.focus(); }
+                  function insertLg() { mf.write('\\operatorname{lg}\\left(\\right)'); mf.keystroke('Left'); mf.focus(); }
 
-                  // FIX 2: логарифм с основанием одной кнопкой — создаёт индекс и ставит курсор в него.
                   function insertLog(){ mf.cmd('\\log'); mf.typedText('_'); mf.focus(); }
 
-                  // Скобки с курсором внутри — удобно для аргумента функции.
                   function insParens(){ mf.write('\\left(\\right)'); mf.keystroke('Left'); mf.focus(); }
 
-                  // FIX 3: arcctg (в MathQuill нет встроенного — рисуем через \operatorname).
                   function insertArcctg(){ mf.write('\\operatorname{arcctg}'); mf.focus(); }
 
                   window.setLatex = function(s){ mf.latex(s); mf.focus(); };

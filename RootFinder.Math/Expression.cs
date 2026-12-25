@@ -1,10 +1,11 @@
-﻿using RootFinder.Math.Expressions;
+﻿using System.Numerics;
+using RootFinder.Math.Expressions;
 
 namespace RootFinder.Math;
 
 public abstract class Expression
 {
-    public abstract double Evaluate(double x);
+    public abstract Complex Evaluate(Complex x);
     public abstract Expression Derivate();
     public abstract string ToDisplayString();
     public sealed override string ToString() => ToDisplayString();
@@ -18,7 +19,7 @@ public abstract class Expression
     public static Expression Cos(Expression a) => Function.Create(FunctionKind.Cos, a);
     public static Expression Tan(Expression a) => Function.Create(FunctionKind.Tan, a);
     public static Expression Exp(Expression a) => Function.Create(FunctionKind.Exp, a);
-    public static Expression Const(double value) => new Constant(value);
+    public static Expression Const(Complex value) => new Constant(value);
     /// <summary>Logarithm</summary>
     /// <param name="b">base</param>
     /// <param name="a">indicator</param>
@@ -26,13 +27,14 @@ public abstract class Expression
     {
         if (b is Constant bc)
         {
-            if (!double.IsFinite(bc.Value) || bc.Value <= 0 || bc.Value == 1)
-                throw new ArgumentException("Logarithm base is > 0 and ≠ 1.");
+            if (!Complex.IsFinite(bc.Value) || bc.Value == 0 || bc.Value == 1)
+                throw new ArgumentException("Logarithm base must be finite, ≠ 0 and ≠ 1.");
 
-            return Product.Create(1 / System.Math.Log(bc.Value), Ln(a));
+            var logb = Complex.Log(bc.Value);
+            if (logb == 0) throw new ArgumentException("Logarithm base ≠ 1.");
+            return Product.Create(1 / logb, Ln(a));
         }
-
-        return Product.Create(Ln(a), Pow(Ln(b), -1.0));
+        return Product.Create(Ln(a), Pow(Ln(b), -Complex.One));
     }
     public static Expression Ln(Expression a) => Function.Create(FunctionKind.Ln, a);
     public static Expression Sqrt(Expression a) => Function.Create(FunctionKind.Sqrt, a);
@@ -44,12 +46,14 @@ public abstract class Expression
     public static Expression Acot(Expression a) => Function.Create(FunctionKind.Acot, a);
     public static Expression Abs(Expression a) => Function.Create(FunctionKind.Abs, a);
 
+
     public static implicit operator Expression(double v) => new Constant(v);
+    public static implicit operator Expression(Complex v) => new Constant(v);
     public static Expression operator +(Expression a, Expression b) => Sum.Create(a, b);
-    public static Expression operator -(Expression a, Expression b) => a + (-1.0 * b);
-    public static Expression operator -(Expression a) => -1.0 * a;
+    public static Expression operator -(Expression a, Expression b) => a + (-1 * b);
+    public static Expression operator -(Expression a) => -1 * a;
     public static Expression operator *(Expression a, Expression b) => Product.Create(a, b);
-    public static Expression operator /(Expression a, Expression b) => a * Pow(b, -1.0);
+    public static Expression operator /(Expression a, Expression b) => a * Pow(b, -1);
 
     internal static bool MultisetEquals(Expression[] a, Expression[] b)
     {

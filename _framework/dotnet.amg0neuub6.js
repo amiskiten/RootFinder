@@ -5,7 +5,7 @@ const e=()=>(async()=>{try{return new WebAssembly.Module(Uint8Array.from(atob("A
   "mainAssemblyName": "RootFinder.Browser",
   "applicationEnvironment": "Development",
   "resources": {
-    "hash": "sha256-VGOUH5EtH8TiQ+4JPqTwMmipIseeVuZlDMZ8aiVnVdI=",
+    "hash": "sha256-+bqvdIyy36E82RYrr0txWh5VOhpMFseXcZZYL37CYzA=",
     "jsModuleNative": [
       {
         "name": "dotnet.native.0ltn2t7wwl.js"
@@ -1489,8 +1489,8 @@ const e=()=>(async()=>{try{return new WebAssembly.Module(Uint8Array.from(atob("A
       {
         "payloadSize": 5712,
         "virtualPath": "RootFinder.Browser.wasm",
-        "name": "RootFinder.Browser.lxtt29946o.wasm",
-        "hash": "sha256-Ny1x+oLJEtnNZSYxfbfEcwdYIbtiXfrCjSnoEHXDIaM=",
+        "name": "RootFinder.Browser.zvzetm8iud.wasm",
+        "hash": "sha256-0f143UG/gcOGnNVm5hqO4tNEMXOjFbIPb6Ja3BaIWcw=",
         "cache": "force-cache"
       }
     ],
@@ -1516,8 +1516,8 @@ const e=()=>(async()=>{try{return new WebAssembly.Module(Uint8Array.from(atob("A
       },
       {
         "virtualPath": "RootFinder.Browser.pdb",
-        "name": "RootFinder.Browser.ap2uz3w65a.pdb",
-        "hash": "sha256-LtgawLacCQtmN3Nm4QE3TIsXGMx2E6cN08oKruhph/w=",
+        "name": "RootFinder.Browser.f1glojojoe.pdb",
+        "hash": "sha256-c8g4hJQHt2EoKBazWwKWlVMqYL4pK/z6AYhYylo06+Q=",
         "cache": "force-cache"
       }
     ]

@@ -11,16 +11,130 @@
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainViewModel />
     </Design.DataContext>
+    <UserControl.Resources>
+        <DataTemplate x:Key="Empty"/>
+        <DataTemplate x:Key="Bracket" x:DataType="vm:MainViewModel">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <StackPanel>
+                <TextBlock Text="a"
+                           HorizontalAlignment="Center"
+                           Width="100"
+                           Margin="5"/>
+                <NumericUpDown Value="{Binding A}" ShowButtonSpinner="False"/>
+                </StackPanel>
+                <StackPanel>
+                <TextBlock Text="b"
+                           HorizontalAlignment="Center"
+                           Width="100"
+                           Margin="5"/>
+                <NumericUpDown Value="{Binding B}" ShowButtonSpinner="False"/>
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
 
-    <Grid RowDefinitions="Auto,*">
+        <DataTemplate x:Key="Point" x:DataType="vm:MainViewModel">
+            <StackPanel>
+                <TextBlock Text="Re(z)"
+                           Margin="5"/>
+                <NumericUpDown Value="{Binding Z0Re}" ShowButtonSpinner="False"/>
+                <TextBlock Text="Im(z)"
+                           IsVisible="{Binding ComplexMode}"
+                           Margin="5"/>
+                <NumericUpDown Value="{Binding Z0Im}" 
+                               ShowButtonSpinner="False"
+                               IsVisible="{Binding ComplexMode}"/>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="TwoPoint" x:DataType="vm:MainViewModel">
+            <StackPanel Orientation="Horizontal"
+                        Spacing="10">
+                <StackPanel>
+                <TextBlock Text="Re(z0)"
+                           Margin="5"/>
+                <NumericUpDown Value="{Binding Z0Re}" ShowButtonSpinner="False"/>
+                <TextBlock Text="Im(z0)"
+                           IsVisible="{Binding ComplexMode}"
+                           Margin="5"/>
+                <NumericUpDown Value="{Binding Z0Im}" 
+                               ShowButtonSpinner="False"
+                               IsVisible="{Binding ComplexMode}"/>
+                </StackPanel>
+
+                <StackPanel>
+                <TextBlock Text="Re(z1)"
+                           Margin="5"/>
+                <NumericUpDown Value="{Binding Z1Re}" ShowButtonSpinner="False"/>
+                <TextBlock Text="Im(z1)"
+                           IsVisible="{Binding ComplexMode}"
+                           Margin="5"/>
+                <NumericUpDown Value="{Binding Z1Im}" 
+                               IsVisible="{Binding ComplexMode}"
+                               ShowButtonSpinner="False"/>
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+</UserControl.Resources>
+
+
+
+    <Grid RowDefinitions="Auto,Auto,*" ColumnDefinitions="Auto,Auto,*">
+        <StackPanel Spacing="8"
+                    Margin="6,7">
+            <TextBlock Text="Метод"
+                       HorizontalAlignment="Center"/>
+            <ComboBox ItemsSource="{Binding Methods}"
+                      SelectedItem="{Binding SelectedMethod}"
+                      Width="150"/>
+        </StackPanel>
+        <Grid Grid.Row="0"
+              Grid.Column="1"
+              ColumnDefinitions="Auto,Auto">
+            <StackPanel Grid.Column="0" Width="120">
+                <TextBlock Text="Погрешность"/>
+                <NumericUpDown Value="{Binding Tolerance}" ShowButtonSpinner="False"/>
+                <TextBlock Text="Макс. итераций"/>
+                <NumericUpDown Value="{Binding MaxIterations}"
+                               ShowButtonSpinner="False"
+                               Minimum="1"/>
+            </StackPanel>
+            <ContentControl Content="{Binding}"
+                            Grid.Column="1"
+                            Margin="15,0,0,0"
+                            Tag="{Binding SelectedMethod.Method.RequiredInput}">
+                <ContentControl.Styles>
+                    <Style Selector="ContentControl[Tag=Bracket]">
+                        <Setter Property="ContentTemplate" Value="{StaticResource Bracket}"/>
+                    </Style>
+                    <Style Selector="ContentControl[Tag=Point]">
+                        <Setter Property="ContentTemplate" Value="{StaticResource Point}"/>
+                    </Style>
+                    <Style Selector="ContentControl[Tag=TwoPoint]">
+                        <Setter Property="ContentTemplate" Value="{StaticResource TwoPoint}"/>
+                    </Style>
+                    <Style Selector="ContentControl">
+                        <Setter Property="ContentTemplate" Value="{StaticResource Empty}"/>
+                    </Style>
+                </ContentControl.Styles>
+            </ContentControl>
+        </Grid>
+        <Button Command="{Binding SolveCommand}"
+                Grid.Column="2"
+                Grid.Row="0"
+                Content="Решить"/>
         <ToggleSwitch OnContent="Комплексный режим"
+                      Grid.Column="3"
                       OffContent="Вещественный режим"
                       Margin="0,6,11,7"
                       IsChecked="{Binding ComplexMode}"
                       Grid.Row="0"
                       HorizontalAlignment="Right"/>
+        <TextBlock Grid.Row="1"
+                   Text="{Binding SolveResult}"
+                   Grid.ColumnSpan="4"/>
         <ContentControl Name="EditorHost"
-                        Grid.Row="1"
+                        Grid.ColumnSpan="4"
+                        Grid.Row="2"
                         HorizontalContentAlignment="Stretch"
                         VerticalContentAlignment="Stretch"/>
     </Grid>

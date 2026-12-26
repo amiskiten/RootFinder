@@ -20,7 +20,20 @@ internal sealed class Power : Expression
         return new Power(b, e);
     }
 
-    public override Complex Evaluate(Complex x) => Complex.Pow(Base.Evaluate(x), Exponent.Evaluate(x));
+    public override Complex Evaluate(Complex x, NumberDomain domain = NumberDomain.Complex)
+    {
+        Complex b = Base.Evaluate(x, domain), e = Exponent.Evaluate(x, domain);
+        if (domain == NumberDomain.Complex) return Complex.Pow(b, e);
+
+        if (!IsRealValue(b) || !IsRealValue(e)) return Undefined;
+        double br = b.Real, er = e.Real;
+        if (double.IsNaN(br) || double.IsNaN(er)) return Undefined;
+
+        bool intExp = System.Math.Abs(er - System.Math.Round(er)) < 1e-12;
+        if (br < 0 && !intExp) return Undefined;          // (-2)^0.5 not defined in R
+        if (br == 0 && er <= 0) return er == 0 ? 1 : Undefined; // 0^0=1
+        return System.Math.Pow(br, er);
+    }
 
     public override Expression Derivate()
     {

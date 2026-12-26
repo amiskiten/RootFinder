@@ -12,8 +12,15 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <Grid>
+    <Grid RowDefinitions="Auto,*">
+        <ToggleSwitch OnContent="Комплексный режим"
+                      OffContent="Вещественный режим"
+                      Margin="0,6,11,7"
+                      IsChecked="{Binding ComplexMode}"
+                      Grid.Row="0"
+                      HorizontalAlignment="Right"/>
         <ContentControl Name="EditorHost"
+                        Grid.Row="1"
                         HorizontalContentAlignment="Stretch"
                         VerticalContentAlignment="Stretch"/>
     </Grid>

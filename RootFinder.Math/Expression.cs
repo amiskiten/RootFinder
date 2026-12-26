@@ -5,7 +5,17 @@ namespace RootFinder.Math;
 
 public abstract class Expression
 {
-    public abstract Complex Evaluate(Complex x);
+    public abstract Complex Evaluate(Complex x, NumberDomain domain = NumberDomain.Complex);
+
+    public Complex EvaluateReal(double x) => Evaluate(new Complex(x, 0), NumberDomain.Real);
+    public bool IsDefinedRealAt(double x)
+    {
+        var v = EvaluateReal(x);
+        return !Complex.IsNaN(v) && IsRealValue(v);
+    }
+
+    protected static bool IsRealValue(Complex z) => System.Math.Abs(z.Imaginary) < 1e-9;
+    protected static Complex Undefined => Complex.NaN;
     public abstract Expression Derivate();
     public abstract string ToDisplayString();
     public sealed override string ToString() => ToDisplayString();

@@ -36,7 +36,22 @@ internal sealed class Function : Expression
         _ => throw new ArgumentOutOfRangeException(nameof(k)),
     };
 
-    public override Complex Evaluate(Complex x) => Eval(Kind, Argument.Evaluate(x));
+    public override Complex Evaluate(Complex x, NumberDomain domain = NumberDomain.Complex)
+    {
+        Complex a = Argument.Evaluate(x, domain);
+        if (domain == NumberDomain.Complex) return Eval(Kind, a);
+
+        if (!IsRealValue(a)) return Undefined;
+        double v = a.Real;
+        return Kind switch
+        {
+            FunctionKind.Ln => v > 0 ? System.Math.Log(v) : Undefined,
+            FunctionKind.Sqrt => v >= 0 ? System.Math.Sqrt(v) : Undefined,
+            FunctionKind.Asin => System.Math.Abs(v) <= 1 ? System.Math.Asin(v) : Undefined,
+            FunctionKind.Acos => System.Math.Abs(v) <= 1 ? System.Math.Acos(v) : Undefined,
+            _ => Eval(Kind, a)   // sin/cos/tan/cot/exp/atan/acot/abs
+        };
+    }
 
     private static Expression InvSqrt1MinusU2(Expression u)
         => Power.Create(Sum.Create(1.0, Product.Create(-1.0, Power.Create(u, 2.0))), -0.5);

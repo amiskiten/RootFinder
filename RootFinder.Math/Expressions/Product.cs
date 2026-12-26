@@ -44,10 +44,10 @@ internal sealed class Product : Expression
         return (1.0, this);
     }
 
-    public override Complex Evaluate(Complex x)
+    public override Complex Evaluate(Complex x, NumberDomain domain = NumberDomain.Complex)
     {
         Complex p = 1;
-        foreach (var f in _factors) p *= f.Evaluate(x);
+        foreach (var f in _factors) p *= f.Evaluate(x, domain);
         return p;
     }
 

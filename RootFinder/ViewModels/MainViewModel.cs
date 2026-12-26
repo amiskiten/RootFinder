@@ -9,6 +9,7 @@ namespace RootFinder.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
+    [ObservableProperty] public partial bool ComplexMode { get; set; } = false;
     [ObservableProperty] public partial string Error { get; set; } = "";
 
     public Equation? CurrentEquation { get; private set; }

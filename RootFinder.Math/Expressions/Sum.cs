@@ -60,10 +60,10 @@ internal sealed class Sum : Expression
         }
     }
 
-    public override Complex Evaluate(Complex x)
+    public override Complex Evaluate(Complex x, NumberDomain domain = NumberDomain.Complex)
     {
         Complex s = 0;
-        foreach (var t in _terms) s += t.Evaluate(x);
+        foreach (var t in _terms) s += t.Evaluate(x, domain);
         return s;
     }
 

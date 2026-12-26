@@ -2,6 +2,7 @@
 using Avalonia.Interactivity;
 using Avalonia.Platform;
 using Avalonia.Threading;
+using RootFinder.Services;
 using RootFinder.ViewModels;
 using System;
 using System.ComponentModel;
@@ -61,7 +62,7 @@ public partial class MainView : UserControl
     private void PushStatus(string error)
     {
         if (_web == null) return;
-        var js = "window.setStatus(" + JsonSerializer.Serialize(error) + ");";
+        var js = "window.setStatus(" + JsonSerializer.Serialize(error, AppJsonContext.Default.String) + ");";
         _ = _web.InvokeScript(js);
     }
 }

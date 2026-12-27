@@ -273,7 +273,8 @@
         <button class="op" onclick="ins('=')">=</button><button class="util" onclick="insParens()">()</button>
         <button class="util" onclick="key('Left')">←</button>
 
-        <button class="wide" onclick="ins('0')">0</button><button onclick="ins('.')">.</button>
+        <button class="util" onclick="ins('0')">0</button><button onclick="ins('.')">.</button>
+        <button class="fn"   onclick="ins('x')">x</button>
         <button class="util" onclick="key('Backspace')">⌫</button><button class="danger" onclick="clr()">C</button>
         <button class="util" onclick="key('Right')">→</button>
     </div>
@@ -282,7 +283,7 @@
                   var MQ = MathQuill.getInterface(2);
                   var mf = MQ.MathField(document.getElementById('math-field'), {
                     spaceBehavesLikeTab: true,
-                    handlers: { edit: function(){ post(mf.latex()); } }
+                    handlers: { edit: function () { post(mf.latex()); scheduleStatus(); } }
                   });
 
                   (function disableImeOnTouch(){
@@ -299,10 +300,6 @@
                     ta.setAttribute('spellcheck', 'false');
                   })();
 
-                  function post(latex){
-                    if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(latex);
-                    else if (window.external && window.external.invoke) window.external.invoke(latex);
-                  }
                   function ins(s){ mf.write(s); mf.focus(); }
                   function cmd(s){ mf.cmd(s); mf.focus(); }
                   function key(k){ mf.keystroke(k); mf.focus(); }
@@ -318,13 +315,31 @@
 
                   window.setLatex = function(s){ mf.latex(s); mf.focus(); };
 
-                  window.setStatus = function(message){
-                    var has = typeof message === 'string' && message.length > 0;
-                    if (has) document.getElementById('status-text').textContent = message;
-                    document.getElementById('status').classList.toggle('show', has);
-                    document.getElementById('math-field').classList.toggle('invalid', has);
+                  function post(latex) {
+                      if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(latex);
+                      else if (window.external && window.external.invoke) window.external.invoke(latex);
+                  }
+                  function requestStatus() { post(JSON.stringify({ t: 'status' })); }
+
+                  window.setStatus = function (message) {
+                      var has = typeof message === 'string' && message.length > 0;
+                      if (has) document.getElementById('status-text').textContent = message;
+                      document.getElementById('status').classList.toggle('show', has);
+                      document.getElementById('math-field').classList.toggle('invalid', has);
                   };
+  
+                  var _reqTimer = null;
+                  function scheduleStatus() { clearTimeout(_reqTimer); _reqTimer = setTimeout(requestStatus, 300); }
                   mf.focus();
+
+                  window.addEventListener('wheel', function (e) {
+                      var sc = e.target.closest('#kb, .scrollable');
+                      if (sc && sc.scrollHeight > sc.clientHeight + 1) return;
+                      e.preventDefault();
+                      post(JSON.stringify({ t: 'wheel', d: e.deltaY }));
+                  }, { passive: false });
+                  window.addEventListener('load', requestStatus);
+                  requestStatus();
     </script>
 </body>
 </html>

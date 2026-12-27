@@ -1,4 +1,5 @@
-﻿using Avalonia.Controls;
+﻿using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform;
 using Avalonia.Threading;
@@ -53,16 +54,38 @@ public partial class MainView : UserControl
     {
         _web = new NativeWebView();
         _web.WebMessageReceived += (s, msg) =>
-            Dispatcher.UIThread.Post(() => _vm?.ApplyLatex(msg.Body ?? ""));
+        {
+            var body = msg.Body ?? "";
+            if (body.StartsWith('{'))
+            {
+                using var doc = JsonDocument.Parse(body);
+                var t = doc.RootElement.TryGetProperty("t", out var tt) ? tt.GetString() : null;
+                if (t == "wheel")
+                {
+                    var d = doc.RootElement.GetProperty("d").GetDouble();
+                    Dispatcher.UIThread.Post(() => Scroll.Offset = new Vector(0, Scroll.Offset.Y + d));
+                    return;
+                }
+                if (t == "status")
+                {
+                    Dispatcher.UIThread.Post(() => PushStatus(_vm?.Error ?? ""));
+                    return;
+                }
+            }
+            Dispatcher.UIThread.Post(() => _vm?.ApplyLatex(body));
+        };
         _web.NavigationCompleted += (s, a) => PushStatus(_vm?.Error ?? "");
         _web.Navigate(WebRootUri());
         EditorHost.Content = _web;
     }
-
     private void PushStatus(string error)
     {
         if (_web == null) return;
         var js = "window.setStatus(" + JsonSerializer.Serialize(error, AppJsonContext.Default.String) + ");";
-        _ = _web.InvokeScript(js);
+        Dispatcher.UIThread.Post(async () =>
+        {
+            try { await _web.InvokeScript(js); }
+            catch { }
+        });
     }
 }

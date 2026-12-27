@@ -1,8 +1,8 @@
-﻿using Avalonia.Animation;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using RootFinder.Math;
 using RootFinder.Math.Parser;
+using RootFinder.Models;
 using RootFinder.Services;
 using System;
 using System.Linq;
@@ -26,6 +26,7 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty]
     public partial MethodOption[] Methods { get; set; }
+
 
     private readonly MethodOption[] _realMethods = [.. NumericalMethods.For(NumberDomain.Real).Select(m => new MethodOption(MethodCatalog.Title(m.Id), m))];
     private readonly MethodOption[] _complexMethods = [.. NumericalMethods.For(NumberDomain.Complex).Select(m => new MethodOption(MethodCatalog.Title(m.Id), m))];
@@ -95,8 +96,13 @@ public partial class MainViewModel : ViewModelBase
     public double? Z1Re { get; set; }
     public double? Z1Im { get; set; }
 
+
     [ObservableProperty]
-    public partial string SolveResult { get; set; } = "";
+    public partial Result? SolveResult { get; set; }
+    partial void OnSolveResultChanged(Result? value) => ResultShowed = SolveResult != null;
+
+    [ObservableProperty]
+    public partial bool ResultShowed { get; set; } = false;
 
     private bool CanSolve { get; set; } = true;
     [RelayCommand(CanExecute = nameof(CanSolve))]
@@ -110,11 +116,11 @@ public partial class MainViewModel : ViewModelBase
             var method = SelectedMethod!.Method;
             if (CurrentEquation == null || !string.IsNullOrEmpty(Error)) throw new("Выражение пустое/неправильное");
             var result = method.Solve(CurrentEquation, settings, input);
-            SolveResult = $"Message: {result.Message}; Elapsed: {result.Elapsed}; Iterations: {result.Iterations}; Result: {result.Status}; Root: {result.Root}";
+            SolveResult = new(true, result);
         }
         catch (Exception ex)
         {
-            SolveResult = ex.Message;
+            SolveResult = new(false, null, ex.Message);
         }
         finally
         {

@@ -316,8 +316,7 @@
                   window.setLatex = function(s){ mf.latex(s); mf.focus(); };
 
                   function post(latex) {
-                      if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(latex);
-                      else if (window.external && window.external.invoke) window.external.invoke(latex);
+                      invokeCSharpAction(latex);
                   }
                   function requestStatus() { post(JSON.stringify({ t: 'status' })); }
 

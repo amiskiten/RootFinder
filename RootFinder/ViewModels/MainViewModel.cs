@@ -106,7 +106,7 @@ public partial class MainViewModel : ViewModelBase
 
     private bool CanSolve { get; set; } = true;
     [RelayCommand(CanExecute = nameof(CanSolve))]
-    private void Solve()
+    private async Task Solve()
     {
         CanSolve = false;
         SolveCommand.NotifyCanExecuteChanged();
@@ -115,8 +115,11 @@ public partial class MainViewModel : ViewModelBase
             var (settings, input) = BuildSolveSettings();
             var method = SelectedMethod!.Method;
             if (CurrentEquation == null || !string.IsNullOrEmpty(Error)) throw new("Выражение пустое/неправильное");
-            var result = method.Solve(CurrentEquation, settings, input);
-            SolveResult = new(true, result);
+            await Task.Run(() =>
+            {
+                var result = method.Solve(CurrentEquation, settings, input);
+                SolveResult = new(true, result);
+            });
         }
         catch (Exception ex)
         {

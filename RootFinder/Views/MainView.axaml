@@ -64,7 +64,7 @@
     </StackPanel>
 
 
-    <StackPanel Background="#f0f0f0"
+    <StackPanel Background="{DynamicResource BackColor}"
                 Spacing="9">
         <TextBlock Text="Метод и параметры"
                    Margin="6,6"
@@ -89,7 +89,7 @@
             <ComboBox ItemsSource="{Binding Methods}"
                       SelectedItem="{Binding SelectedMethod}"
                       HorizontalContentAlignment="Stretch"
-                      MinWidth="500"/>
+                      MinWidth="350"/>
         </StackPanel>
 
         <StackPanel Margin="6,11"
@@ -224,7 +224,7 @@
     </StackPanel>
 
 
-    <StackPanel Background="#f0f0f0"
+    <StackPanel Background="{DynamicResource BackColor}"
                 Spacing="9"
                 IsVisible="{Binding ResultShowed}"
                 Margin="0,9,0,30">
@@ -267,24 +267,21 @@
                 <TextBlock Text="{Binding SolveResult.Res.Message}"/>
             </StackPanel>
 
-            <DataGrid ItemsSource="{Binding SolveResult.Res.History}" 
-                  AutoGenerateColumns="False" 
-                  CanUserResizeColumns="False"
-                  GridLinesVisibility="Horizontal"
-                  IsReadOnly="True">
-                <DataGrid.Columns>
-                
-                <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="50" />
-                
-                <DataGridTextColumn Header="xₙ" Binding="{Binding X, Converter={StaticResource NumberConverter}}" Width="*" />
-                
-                <DataGridTextColumn Header="f(xₙ)" Binding="{Binding Fx, Converter={StaticResource NumberConverter}}" Width="*"/>
-
-
-                <DataGridTextColumn Header="Погрешность" Binding="{Binding Error}" Width="*" />
-
-            </DataGrid.Columns>
-            </DataGrid>
+<ScrollViewer HorizontalScrollBarVisibility="Auto"
+              VerticalScrollBarVisibility="Disabled"
+              MaxHeight="500">
+    <DataGrid ItemsSource="{Binding SolveResult.Res.History}"
+              AutoGenerateColumns="False" IsReadOnly="True"
+              GridLinesVisibility="Horizontal"
+              MinColumnWidth="50">
+        <DataGrid.Columns>
+            <DataGridTextColumn Header="#"        Binding="{Binding Index}" Width="90"/>
+            <DataGridTextColumn Header="xₙ"       Binding="{Binding X, Converter={StaticResource NumberConverter}}"/>
+            <DataGridTextColumn Header="f(xₙ)"    Binding="{Binding Fx, Converter={StaticResource NumberConverter}}"/>
+            <DataGridTextColumn Header="Погрешность"  Binding="{Binding Error}"/>
+        </DataGrid.Columns>
+    </DataGrid>
+</ScrollViewer>
         </StackPanel>
     </StackPanel>
 </StackPanel>

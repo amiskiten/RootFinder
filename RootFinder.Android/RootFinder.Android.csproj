@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>RootFinder</RootNamespace>
+    <RootNamespace>RootFinder.Android</RootNamespace>
     <OutputType>Exe</OutputType>
 	  <LangVersion>15</LangVersion>
     <TargetFramework>net11.0-android</TargetFramework>

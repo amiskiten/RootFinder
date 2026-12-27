@@ -6,8 +6,20 @@
              <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
     <Application.Resources>
-        <services:NumberConverter x:Key="NumberConverter"/>
-        <services:ResultStatusConverter x:Key="ResultStatusConverter"/>
+        <ResourceDictionary>
+            <services:NumberConverter x:Key="NumberConverter"/>
+            <services:ResultStatusConverter x:Key="ResultStatusConverter"/>
+
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="BackColor" Color="#f2f2f2"/>
+                </ResourceDictionary>
+
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="BackColor" Color="#1c1c1c"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
     </Application.Resources>
     <Application.Styles>
         <FluentTheme />

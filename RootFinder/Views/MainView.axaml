@@ -63,6 +63,78 @@
                         Height="600"/>
     </StackPanel>
 
+    <StackPanel Background="{DynamicResource BackColor}"
+                Spacing="15">
+        <TextBlock Text="График"
+                   FontSize="26"
+                   Margin="6,6"
+                   FontWeight="SemiBold"/>
+
+        <ContentControl Content="{Binding Graph}"
+                        Width="400"
+                        HorizontalAlignment="Left"
+                        Margin="0,6"
+                        Height="200"/>
+
+        <StackPanel Spacing="7"
+                    Margin="6,0,6,0">
+            <TextBlock Text="Комплексный режим"
+                       FontWeight="SemiLight"
+                       HorizontalAlignment="Left"/>
+            <ToggleSwitch IsChecked="{Binding ComplexMode}"
+                          OnContent="ℂ"
+                          OffContent="ℝ"/>
+            <TextBlock Text="Примечание: в комплексном режиме x - это действительная часть, y - это мнимая, Цвет - значение оставшихся двух плоскостей. 0 - чёрный цвет, нули образуют воронки."
+                       TextWrapping="Wrap"
+                       FontWeight="Light"
+                       HorizontalAlignment="Left"/>
+        </StackPanel>
+
+        <StackPanel Spacing="15"
+                    Orientation="Horizontal"
+                    Margin="6,0">
+            <StackPanel Spacing="8">
+                <TextBlock Text="x₀"/>
+                <NumericUpDown Value="{Binding X0}" 
+                               ShowButtonSpinner="False"/>
+            </StackPanel>
+            <StackPanel Spacing="8">
+                <TextBlock Text="x₁"/>
+                <NumericUpDown Value="{Binding X1}" 
+                               ShowButtonSpinner="False"/>
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel Spacing="15"
+                    Orientation="Horizontal"
+                    Margin="6,0">
+            <StackPanel Spacing="8">
+                <TextBlock Text="y₀"/>
+                <NumericUpDown Value="{Binding Y0}" 
+                               ShowButtonSpinner="False"/>
+            </StackPanel>
+            <StackPanel Spacing="8">
+                <TextBlock Text="y₁"/>
+                <NumericUpDown Value="{Binding Y1}" 
+                               ShowButtonSpinner="False"/>
+            </StackPanel>
+        </StackPanel>
+
+        <TextBlock Text="Условие: x₁>x₀ и y₁>y₀"
+                   Margin="6,0"
+                   FontWeight="Light"/>
+
+
+        <TextBlock Text="{Binding GraphBuildStatus}"/>
+        <Button Command="{Binding BuildGraphCommand}"
+                Content="Построить"
+                Width="120"
+                Height="33"
+                VerticalContentAlignment="Center"
+                Theme="{StaticResource PurpleButton}"
+                HorizontalContentAlignment="Center"
+                Margin="0,0,0,10"/>
+    </StackPanel>
 
     <StackPanel Background="{DynamicResource BackColor}"
                 Spacing="9">

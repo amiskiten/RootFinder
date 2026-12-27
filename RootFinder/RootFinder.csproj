@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <LangVersion>15</LangVersion>
 	  <IsAotCompatible>true</IsAotCompatible>
+	  <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
   </PropertyGroup>
 
 	<ItemGroup>

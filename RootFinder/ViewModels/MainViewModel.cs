@@ -13,6 +13,66 @@ namespace RootFinder.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
+
+    [ObservableProperty] public partial bool GraphComplexMode { get; set; }
+
+    public double? X0 { get; set; }
+    public double? X1 { get; set; }
+    public double? Y0 { get; set; }
+    public double? Y1 { get; set; }
+
+
+    private bool CanBuildGraph { get; set; } = true;
+    [ObservableProperty] public partial string? GraphBuildStatus { get; set; }
+    [RelayCommand(CanExecute = nameof(CanBuildGraph))]
+    private async Task BuildGraph()
+    {
+        CanBuildGraph = false;
+        BuildGraphCommand.NotifyCanExecuteChanged();
+        X0 ??= 0;
+        Y0 ??= 0;
+        X1 ??= 0;
+        Y1 ??= 0;
+
+        if (CurrentEquation == null)
+        {
+            GraphBuildStatus = "Выражение пустое";
+            CanBuildGraph = true;
+            BuildGraphCommand.NotifyCanExecuteChanged();
+            return;
+        }
+        if (X0 >= X1 || Y0 >= Y1)
+        {
+            GraphBuildStatus = "Неверно задан интервал";
+            CanBuildGraph = true;
+            BuildGraphCommand.NotifyCanExecuteChanged();
+            return;
+        }
+
+        if (ComplexMode)
+        {
+            Graph = null;
+            _complexGraphImage?.Dispose();
+            GraphBuildStatus = "строится...";
+            (Graph, _complexGraphImage) = await _graphicsService.BuildComplexGraph(CurrentEquation.F, X0.Value, X1.Value, Y0.Value, Y1.Value);
+            GraphBuildStatus = null;
+        }
+        else
+        {
+            Graph = null;
+            GraphBuildStatus = "строится...";
+            Graph = await _graphicsService.BuildRealGraph(CurrentEquation.F, X0.Value, X1.Value, Y0.Value, Y1.Value);
+            GraphBuildStatus = null;
+        }
+        CanBuildGraph = true;
+        BuildGraphCommand.NotifyCanExecuteChanged();
+    }
+
+
+    [ObservableProperty] public partial Avalonia.Controls.Control? Graph { get; set; }
+    private IDisposable? _complexGraphImage;
+    private readonly GraphicsService _graphicsService = new(400, 200);
+
     [ObservableProperty] public partial bool ComplexMode { get; set; } = false;
     partial void OnComplexModeChanged(bool value)
     {
@@ -43,6 +103,7 @@ public partial class MainViewModel : ViewModelBase
     public void ApplyLatex(string latex)
     {
         _cts?.Cancel();
+        _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var token = _cts.Token;
         _ = ParseDebounced(latex, token);

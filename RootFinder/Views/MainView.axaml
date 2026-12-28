@@ -71,10 +71,8 @@
                    FontWeight="SemiBold"/>
 
         <ContentControl Content="{Binding Graph}"
-                        Width="400"
                         HorizontalAlignment="Left"
-                        Margin="0,6"
-                        Height="200"/>
+                        Margin="0,6"/>
 
         <StackPanel Spacing="7"
                     Margin="6,0,6,0">
@@ -123,6 +121,22 @@
         <TextBlock Text="Условие: x₁>x₀ и y₁>y₀"
                    Margin="6,0"
                    FontWeight="Light"/>
+
+
+        <StackPanel Spacing="15"
+                    Orientation="Horizontal"
+                    Margin="6,0">
+            <StackPanel Spacing="8">
+                <TextBlock Text="пикселей по x"/>
+                <NumericUpDown Value="{Binding PxGraphX}" 
+                               ShowButtonSpinner="False"/>
+            </StackPanel>
+            <StackPanel Spacing="8">
+                <TextBlock Text="пикселей по y"/>
+                <NumericUpDown Value="{Binding PxGraphY}" 
+                               ShowButtonSpinner="False"/>
+            </StackPanel>
+        </StackPanel>
 
 
         <TextBlock Text="{Binding GraphBuildStatus}"/>
@@ -288,7 +302,7 @@
         </ContentControl>
 
         <Button Content="Решить"
-                Width="200"
+                Width="140"
                 Height="30"
                 Command="{Binding SolveCommand}"
                 VerticalContentAlignment="Center"

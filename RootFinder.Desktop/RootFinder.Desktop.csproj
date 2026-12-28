@@ -1,16 +1,24 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>RootFinder.Desktop</RootNamespace>
-    <OutputType>WinExe</OutputType>
-    <!--If you are willing to use platform-specific APIs, use conditional compilation.
-    See https://docs.avaloniaui.net/docs/guides/platforms/platform-specific-code/dotnet for more details.-->
-    <TargetFramework>net11.0</TargetFramework>
+	  <OutputType>WinExe</OutputType>
+	  <TargetFramework>net11.0</TargetFramework>
 	  <LangVersion>15</LangVersion>
-    <Nullable>enable</Nullable>
+	  <Nullable>enable</Nullable>
+	  <EnableAotAnalyzer>true</EnableAotAnalyzer>
+	  <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+	  <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+	  <IsAotCompatible>true</IsAotCompatible>
+	  <OptimizationPreference>Speed</OptimizationPreference>
+	  <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>
 
   <PropertyGroup>
-    <ApplicationManifest>app.manifest</ApplicationManifest>
+	  <ApplicationManifest>app.manifest</ApplicationManifest>
+	  <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+	  <PublishAot>true</PublishAot>
+	  <PublishTrimmed>true</PublishTrimmed>
+	  <TrimMode>full</TrimMode>
+	  <StripSymbols>true</StripSymbols>
   </PropertyGroup>
 
   <ItemGroup>

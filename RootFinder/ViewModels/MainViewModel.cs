@@ -16,10 +16,10 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty] public partial bool GraphComplexMode { get; set; }
 
-    public double? X0 { get; set; }
-    public double? X1 { get; set; }
-    public double? Y0 { get; set; }
-    public double? Y1 { get; set; }
+    [ObservableProperty] public partial double? X0 { get; set; } = -10;
+    [ObservableProperty] public partial double? X1 { get; set; } = 10;
+    [ObservableProperty] public partial double? Y0 { get; set; } = -10;
+    [ObservableProperty] public partial double? Y1 { get; set; } = 10;
 
 
     private bool CanBuildGraph { get; set; } = true;
@@ -33,6 +33,8 @@ public partial class MainViewModel : ViewModelBase
         Y0 ??= 0;
         X1 ??= 0;
         Y1 ??= 0;
+        PxGraphX ??= 400;
+        PxGraphY ??= 200;
 
         if (CurrentEquation == null)
         {
@@ -48,6 +50,15 @@ public partial class MainViewModel : ViewModelBase
             BuildGraphCommand.NotifyCanExecuteChanged();
             return;
         }
+        if (PxGraphX <= 1 || PxGraphY <= 1)
+        {
+            GraphBuildStatus = "Картинка не может быть величиной в пиксель";
+            CanBuildGraph = true;
+            BuildGraphCommand.NotifyCanExecuteChanged();
+            return;
+        }
+        _graphicsService.PixelsX = PxGraphX.Value;
+        _graphicsService.PixelsY = PxGraphY.Value;
 
         if (ComplexMode)
         {
@@ -71,7 +82,7 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty] public partial Avalonia.Controls.Control? Graph { get; set; }
     private IDisposable? _complexGraphImage;
-    private readonly GraphicsService _graphicsService = new(400, 200);
+    private readonly GraphicsService _graphicsService;
 
     [ObservableProperty] public partial bool ComplexMode { get; set; } = false;
     partial void OnComplexModeChanged(bool value)
@@ -94,6 +105,7 @@ public partial class MainViewModel : ViewModelBase
     public MainViewModel()
     {
         Methods = _realMethods;
+        _graphicsService = new(PxGraphX.Value, PxGraphY.Value);
     }
 
     [ObservableProperty]
@@ -144,9 +156,9 @@ public partial class MainViewModel : ViewModelBase
     }
 
 
-    public double? Tolerance { get; set; }
+    public decimal? Tolerance { get; set; } = 0.00001m;
 
-    public int? MaxIterations { get; set; }
+    public int? MaxIterations { get; set; } = 200;
 
 
     public double? A { get; set; }
@@ -156,6 +168,10 @@ public partial class MainViewModel : ViewModelBase
     public double? Z0Im { get; set; }
     public double? Z1Re { get; set; }
     public double? Z1Im { get; set; }
+
+
+    [ObservableProperty] public partial ushort? PxGraphX { get; set; } = 400;
+    [ObservableProperty] public partial ushort? PxGraphY { get; set; } = 200;
 
 
     [ObservableProperty]
@@ -203,14 +219,14 @@ public partial class MainViewModel : ViewModelBase
         {
             Domain = ComplexMode ? NumberDomain.Complex : NumberDomain.Real,
             MaxIterations = MaxIterations.Value,
-            Tolerance = Tolerance.Value
+            Tolerance = (double)Tolerance.Value
         };
         MethodInput input = SelectedMethod.Method.RequiredInput switch
         {
             InputKind.Bracket => new BracketInput(A ?? 0, B ?? 0),
             InputKind.Point => new PointInput(new System.Numerics.Complex(Z0Re ?? 0, Z0Im ?? 0)),
             InputKind.TwoPoint => new TwoPointInput(new System.Numerics.Complex(Z0Re ?? 0, Z0Im ?? 0), new System.Numerics.Complex(Z1Re ?? 0, Z1Im ?? 0)),
-            _ => throw new Exception("Неизвестный тип ввода"),
+            _ => throw new Exception("Неизвестный тип ввода")
         };
         return (settings, input);
     }
